@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: mbb_admin
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-secure_dev_password}
+      POSTGRES_DB: saas_analyzer
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mbb_admin -d saas_analyzer"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  saas_analyzer:
+    build: ./saas_analyzer
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=postgresql://mbb_admin:${DB_PASSWORD:-secure_dev_password}@postgres:5432/saas_analyzer
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  quant_brain:
+    build: ./quant_brain
+    volumes:
+      - ./volumes/zmq_sockets:/shared_sockets
+    environment:
+      - ZMQ_PUSH_SOCKET=ipc:///shared_sockets/trade_signals.ipc
+      - ZMQ_SUB_SOCKET=ipc:///shared_sockets/market_ticks.ipc
+
+  quant_muscle:
+    build: ./quant_muscle
+    network_mode: "host" # Bypasses virtual network for ultra-low latency
+    volumes:
+      - ./volumes/zmq_sockets:/shared_sockets
+    environment:
+      - TRADING_MODE=${TRADING_MODE:-PAPER}
+      - BROKER_API_KEY=${BROKER_API_KEY}
+      - BROKER_API_SECRET=${BROKER_API_SECRET}
+      - BROKER_CLIENT_ID=${BROKER_CLIENT_ID}
+      - ZMQ_PULL_SOCKET=ipc:///shared_sockets/trade_signals.ipc
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - saas_analyzer
+      - quant_muscle
+
+volumes:
+  postgres_data:

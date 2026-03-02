@@ -1,0 +1,15 @@
+# the-bridge/quant_brain/requirements.txt
+# Core ML and Math
+numpy==1.26.2
+pandas==2.1.3
+xgboost==2.0.2
+scikit-learn==1.3.2
+
+# ZeroMQ IPC Bridge
+pyzmq==25.1.1
+
+# Utilities
+python-dotenv==1.0.0
+yfinance
+uvicorn[standard]
+fastapi
