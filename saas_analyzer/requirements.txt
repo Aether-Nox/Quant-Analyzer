@@ -1,3 +1,8 @@
-playwright
-uvicorn[standard]
-fastapi
+fastapi 
+uvicorn 
+playwright 
+beautifulsoup4 
+pandas 
+sqlalchemy 
+psycopg2-binary 
+google-generativeai

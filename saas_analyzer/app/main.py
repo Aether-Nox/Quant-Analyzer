@@ -1,8 +1,8 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
-from scraper import stealth_scrape
-# from llm_engine import extract_competitor_data  # (The Langchain code provided in previous steps)
+from .scraper import stealth_scrape
+
 
 app = FastAPI(title="SaaS MBB Analyzer API")
 
